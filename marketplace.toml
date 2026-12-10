@@ -1,0 +1,5 @@
+# Catálogo de plugins para el Raid Manager de WoW Forever.
+# El core lee este archivo y las carpetas dist/<editor>__<nombre>/ (plugin.toml + .wasm + locales).
+[marketplace]
+name = "Raid Manager (oficial)"
+description = "Plugins oficiales: Battle.net y correo con Resend."

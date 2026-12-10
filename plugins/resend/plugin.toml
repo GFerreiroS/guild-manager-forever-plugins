@@ -1,0 +1,29 @@
+# Plugin oficial de correo: el core le pide enviar los correos (p. ej. recuperar la contraseña).
+# Se instala desde el marketplace del core (Administración → Plugins → Marketplace).
+
+[plugin]
+id = "raidmgr/resend"
+name = "Resend"
+version = "0.1.0"
+api = "0.1"
+description = "Envía los correos del Raid Manager (recuperar la contraseña) con Resend (resend.com)."
+license = "MIT"
+authors = ["Raid Manager"]
+wasm = "resend.wasm"
+
+[permissions]
+# email: el core le pide enviar correos (solo en modo directo).
+write = ["email"]
+network = ["api.resend.com"]
+
+# api_key: clave de https://resend.com/api-keys (permiso "Sending access").
+# from: remitente con un dominio verificado en Resend, p. ej. "Raid Manager <raid@tudominio.com>".
+[secrets]
+names = ["api_key", "from"]
+
+[exports]
+functions = ["send-email"]
+
+# plugin-admin: estado (configurado o no, último envío), solo para el GM.
+[ui]
+slots = ["plugin-admin"]

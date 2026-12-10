@@ -1,0 +1,51 @@
+# Plugin oficial de Battle.net para WoW Forever (F2).
+# Se instala desde el marketplace del core (Administración → Plugins → Marketplace).
+
+[plugin]
+id = "raidmgr/blizzard-forever"
+name = "Battle.net"
+version = "0.1.0"
+api = "0.1"
+description = "Entrar con Battle.net, sincronizar cada hora el roster de la guild (miembros, clase, nivel y rango) y traer las imágenes de los personajes desde la API de WoW Forever."
+license = "MIT"
+authors = ["Raid Manager"]
+wasm = "blizzard_forever.wasm"
+
+[permissions]
+read = ["guild", "characters"]
+# guild-sync: altas, cambios y bajas de la guild. identity: "Entrar con Battle.net" (solo en modo directo).
+# characters: imágenes de los personajes (avatar y retrato).
+write = ["guild-sync", "identity", "characters"]
+network = [
+    "oauth.battle.net",
+    "eu.api.blizzard.com",
+    "us.api.blizzard.com",
+    "kr.api.blizzard.com",
+    "tw.api.blizzard.com",
+    "render.worldofwarcraft.com",
+]
+
+# Sincronización completa cada hora.
+[[schedule]]
+job = "sync-roster"
+every = "1h"
+
+# Imágenes de los personajes: cada minuto mira los que nunca se miraron o hace más de un día.
+[[schedule]]
+job = "sync-portraits"
+every = "1m"
+
+# Atiende el botón "Sincronizar ahora" (la acción solo deja la petición; aquí hay más tiempo).
+[[schedule]]
+job = "sync-requested"
+every = "1m"
+
+# Cliente de https://develop.battle.net/access/clients
+# Redirect URL: <public_url>/plugins/raidmgr/blizzard-forever/hook/callback
+[secrets]
+names = ["client_id", "client_secret"]
+
+# guild-actions: el botón "Sincronizar ahora" en la cabecera de la pestaña Guild (todo el mundo).
+# plugin-admin: el detalle (última sincronización, cifras, errores), solo para el GM.
+[ui]
+slots = ["guild-actions", "plugin-admin"]

@@ -1,0 +1,4 @@
+/target
+Cargo.lock
+# Parche local para compilar contra una copia del core (ver README).
+/.cargo/config.toml
