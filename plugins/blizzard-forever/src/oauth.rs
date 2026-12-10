@@ -8,14 +8,15 @@ pub const TOKEN: &str = "https://oauth.battle.net/token";
 pub const USERINFO: &str = "https://oauth.battle.net/userinfo";
 
 /// URL a la que se manda al navegador para entrar con Battle.net. `state` es el del core.
-/// Solo `openid`: basta para saber la cuenta (id y `BattleTag`).
+/// `openid` para saber la cuenta (id y `BattleTag`) y `wow.profile` para ver sus personajes y
+/// reclamar solos los que están en la guild (D-72, D-104).
 pub fn authorize_url(client_id: &str, redirect_uri: &str, state: &str) -> String {
     format!(
         "{AUTHORIZE}?{}",
         url::form(&[
             ("response_type", "code"),
             ("client_id", client_id),
-            ("scope", "openid"),
+            ("scope", "openid wow.profile"),
             ("state", state),
             ("redirect_uri", redirect_uri),
         ])
@@ -62,7 +63,7 @@ mod tests {
         );
         assert_eq!(
             u,
-            "https://oauth.battle.net/authorize?response_type=code&client_id=abc&scope=openid&state=s1\
+            "https://oauth.battle.net/authorize?response_type=code&client_id=abc&scope=openid%20wow.profile&state=s1\
              &redirect_uri=https%3A%2F%2Fraid.example.com%2Fplugins%2Fraidmgr%2Fblizzard-forever%2Fhook%2Fcallback"
         );
         assert_eq!(

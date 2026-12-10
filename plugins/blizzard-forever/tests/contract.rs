@@ -68,11 +68,8 @@ fn location(r: &raidmgr_plugin_host::HookResponse) -> String {
 #[tokio::test(flavor = "multi_thread")]
 async fn offers_login_and_redirects_to_battle_net() {
     let t = plugin().await;
-    assert_eq!(
-        t.host.identity_providers(),
-        vec![(ID.to_owned(), "Battle.net".to_owned())]
-    );
-    // Sin secretos: de vuelta a la entrada (y queda en el log).
+    // Sin secretos el botón no sale (D-104); si alguien llama a mano, vuelve a la entrada.
+    assert_eq!(t.host.identity_providers(), Vec::<(String, String)>::new());
     let r = t
         .host
         .hook(ID, "GET", "/login?state=abc", vec![], vec![])
@@ -89,6 +86,10 @@ async fn offers_login_and_redirects_to_battle_net() {
 
     t.set_secret("client_id", "mi-cliente").await.unwrap();
     t.set_secret("client_secret", "shh").await.unwrap();
+    assert_eq!(
+        t.host.identity_providers(),
+        vec![(ID.to_owned(), "Battle.net".to_owned())]
+    );
     let r = t
         .host
         .hook(ID, "GET", "/login?state=abc", vec![], vec![])
@@ -97,7 +98,7 @@ async fn offers_login_and_redirects_to_battle_net() {
     assert_eq!(r.status, 303);
     assert_eq!(
         location(&r),
-        "https://oauth.battle.net/authorize?response_type=code&client_id=mi-cliente&scope=openid&state=abc\
+        "https://oauth.battle.net/authorize?response_type=code&client_id=mi-cliente&scope=openid%20wow.profile&state=abc\
          &redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fplugins%2Fraidmgr%2Fblizzard-forever%2Fhook%2Fcallback"
     );
     // El usuario cancela en Battle.net: de vuelta a la entrada, sin llamar a nadie.

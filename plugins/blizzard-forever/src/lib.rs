@@ -10,6 +10,7 @@
 //!
 //! Secretos: `client_id` y `client_secret` de un cliente de develop.battle.net.
 
+mod account;
 mod oauth;
 mod portraits;
 mod roster;
@@ -547,6 +548,35 @@ fn login_start(req: &HttpRequest) -> Result<HttpResponse, String> {
     Ok(redirect(&oauth::authorize_url(&c.client_id, &cb, &state)))
 }
 
+/// Pide el resumen de la cuenta con el token del usuario y le pasa al core sus personajes.
+fn share_account_characters(account_id: &str, user_token: &str) -> Result<(), String> {
+    let region = domain_read::get_guild()
+        .map_err(|e| format!("{e:?}"))?
+        .region;
+    let (status, body) = send(
+        "GET",
+        &account::url(&region),
+        vec![("authorization", format!("Bearer {user_token}"))],
+        vec![],
+    )
+    .map_err(|e| format!("{e:?}"))?;
+    let ids = match status {
+        200 => account::character_ids(&body)?,
+        // Sin personajes en Forever (o la cuenta aún no aparece): nada que reclamar.
+        404 => Vec::new(),
+        other => return Err(format!("HTTP {other}")),
+    };
+    let claimed =
+        identity::set_account_characters(account_id, &ids).map_err(|e| format!("{e:?}"))?;
+    if claimed > 0 {
+        log(
+            logging::Level::Info,
+            &format!("{claimed} personajes reclamados al entrar con Battle.net"),
+        );
+    }
+    Ok(())
+}
+
 fn login_callback(req: &HttpRequest) -> Result<HttpResponse, String> {
     if let Some(e) = query_param(req, "error") {
         return Err(format!("Battle.net respondió {e}"));
@@ -573,10 +603,19 @@ fn login_callback(req: &HttpRequest) -> Result<HttpResponse, String> {
         .map_err(|e| format!("{e:?}"))?,
     )
     .map_err(|e| format!("{e:?}"))?;
+    let account_id = info.id.to_string();
+    // Reclamo automático (D-72): los pjs de la cuenta que están en la guild pasan a ser de
+    // quien entra. Si falla, el login sigue (se pueden reclamar a mano).
+    if let Err(why) = share_account_characters(&account_id, &token.access_token) {
+        log(
+            logging::Level::Warn,
+            &format!("no se pudieron leer los personajes de la cuenta: {why}"),
+        );
+    }
     let path = identity::complete_login(
         &state,
         &identity::ExternalAccount {
-            account_id: info.id.to_string(),
+            account_id,
             display_name: info.battletag,
         },
     )

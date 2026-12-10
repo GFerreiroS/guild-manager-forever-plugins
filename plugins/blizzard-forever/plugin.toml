@@ -4,7 +4,7 @@
 [plugin]
 id = "raidmgr/blizzard-forever"
 name = "Battle.net"
-version = "0.1.0"
+version = "0.2.0"
 api = "0.1"
 description = "Entrar con Battle.net, sincronizar cada hora el roster de la guild (miembros, clase, nivel y rango) y traer las imágenes de los personajes desde la API de WoW Forever."
 license = "MIT"
